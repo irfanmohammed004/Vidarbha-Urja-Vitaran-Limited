@@ -87,6 +87,124 @@ A simple 10-table design can cover the BRD’s requirements:
 | `feeder_events` | Group related no-supply dockets into feeder fault events. |
 | `daily_docket_status` | Store daily opened, closed, and still-open counts, plus backlog age. |
 
+## 5.1 load_runs
+One row per file load attempt.
+| Column | Purpose |
+|---|---|
+| `load_run_id` | Unique ID for the load attempt |
+| `source_file` | Input file name |
+| `source_month` | Month represented by the file |
+| `started_at` | Load start time |
+| `finished_at` | Load end time |
+| `rows_read` | Source rows read |
+| `rows_loaded` | Source rows accepted |
+| `rows_set_aside` | Source rows set aside |
+| `run_status` | Whether the load succeeded or failed |
+
+## 5.2. staged_dockets
+One row per source row, retaining non-personal source values and its processing outcome.
+| Column | Purpose |
+|---|---|
+| `source_row_id` | Unique ID for this source row |
+| `load_run_id` | Load attempt that read it |
+| `source_row_number` | Row number in the source file |
+| `docket_no` | Source docket number |
+| `logged_at_raw` | Original logged-time text |
+| `closed_at_raw` | Original closed-time text |
+| `nature_raw` | Original complaint category |
+| `subdivision_raw` | Original subdivision |
+| `status_raw` | Original status |
+| `mode_raw` | Original channel |
+| `feeder_raw` | Original feeder code |
+| `consumer_category_raw` | Original consumer category |
+| `disposition` | `LOADED` or `SET_ASIDE` |
+| `reason_code` | Why the row was set aside, if applicable |
+| `correction_note` | Brief description of any applied correction |
+
+## 5.3. fact_dockets
+One row per canonical docket used for analysis.
+| Column | Purpose |
+|---|---|
+| `docket_id` | Unique ID for the canonical docket |
+| `docket_no` | Docket number |
+| `nature_id` | Link to `dim_nature` |
+| `subdivision_id` | Link to `dim_subdivision` |
+| `logged_at` | Parsed opening time |
+| `closed_at` | Parsed closing time, if available |
+| `restoration_at` | Restoration time according to the approved rule |
+| `status` | Normalized status |
+| `feeder_code` | Feeder code, if available |
+| `consumer_category` | Consumer category, if available |
+| `is_in_scope` | Whether it counts in the project’s measures |
+| `is_planned_shutdown` | Whether it matches a planned shutdown |
+| `event_id` | Related feeder event, if assigned |
+
+## 5.4. dim_nature
+One row per approved complaint category.
+| Column | Purpose |
+|---|---|
+| `nature_id` | Category key |
+| `canonical_nature` | Standard category name |
+| `is_in_scope` | Whether the category is included in measures |
+
+## 5.5. dim_subdivision
+One row per subdivision, plus an Unallocated entry.
+| Column | Purpose |
+|---|---|
+| `subdivision_id` | Subdivision key |
+| `subdivision_name` | Standard subdivision name |
+| `area_type` | Approved urban, rural, or mixed classification |
+
+## 5.6. dim_calendar
+One row per date.
+| Column | Purpose |
+|---|---|
+| `calendar_date` | Date key |
+| `year` | Calendar year |
+| `month` | Month number |
+| `month_start` | First date of the month |
+| `day_of_week` | Weekday name |
+
+## 5.7. restoration_standards
+One row per complaint category and area type.
+| Column | Purpose |
+|---|---|
+| `nature_id` | Complaint category |
+| `area_type` | Urban or rural |
+| `allowed_hours` | Time allowed for restoration |
+
+## 5.8. planned_shutdowns
+One row per planned shutdown interval and feeder.
+| Column | Purpose |
+|---|---|
+| `shutdown_id` | Shutdown key |
+| `feeder_code` | Feeder affected |
+| `shutdown_start` | Shutdown start time |
+| `shutdown_end` | Shutdown end time |
+
+## 5.9. feeder_events
+One row per grouped feeder fault event.
+| Column | Purpose |
+|---|---|
+| `event_id` | Event key |
+| `feeder_code` | Feeder associated with the event |
+| `subdivision_id` | Subdivision, if known |
+| `first_docket_at` | Time of the event’s first docket |
+| `restored_at` | Event restoration time under the approved rule |
+| `docket_count` | Number of linked dockets |
+
+## 5.10. daily_docket_status
+One row per date, complaint category, and subdivision.
+| Column | Purpose |
+|---|---|
+| `calendar_date` | Date represented |
+| `nature_id` | Complaint category |
+| `subdivision_id` | Subdivision |
+| `opened_count` | Dockets opened that day |
+| `closed_count` | Dockets closed that day |
+| `open_at_day_end_count` | Dockets still open at day end |
+| `open_age_hours` | Age of open dockets, or an agreed summary of their ages |
+
 ## 6. Row-check reason codes
 A reason code explains why a source row was set aside. The codes below are proposals; confirm required fields, allowed values, and check order before implementation.
 
