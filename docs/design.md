@@ -70,7 +70,7 @@ fact_dockets ---------> fact_feeder_events
           /             \
    dashboard       monthly statement
 ```
-5. Required Tables:
+## 5. Required Tables:
 
 A simple 10-table design can cover the BRD’s requirements:
 
@@ -87,7 +87,7 @@ A simple 10-table design can cover the BRD’s requirements:
 | `feeder_events` | Group related no-supply dockets into feeder fault events. |
 | `daily_docket_status` | Store daily opened, closed, and still-open counts, plus backlog age. |
 
-7. Row-check reason codes
+## 6. Row-check reason codes
 A reason code explains why a source row was set aside. The codes below are proposals; confirm required fields, allowed values, and check order before implementation.
 
 | Proposed code | One-line meaning |
