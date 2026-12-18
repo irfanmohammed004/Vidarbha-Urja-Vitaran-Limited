@@ -1,2 +1,3 @@
 *.duckdb
 data/
+__pycache__/
