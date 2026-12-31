@@ -1,0 +1,2 @@
+﻿- PII scan: No personal data values found in `sql/`, `tests/`, or `docs/` (matches were only `pandas`, `docs/design.md` privacy guidance, and bytecode cache).
+- Rebuild check: Deleted `civicpulse.duckdb` and ran `python .\run_week3.py` — all tables rebuilt cleanly.
