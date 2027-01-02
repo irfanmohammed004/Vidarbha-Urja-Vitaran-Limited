@@ -35,3 +35,18 @@ def share_closed_within_sla(
     if valid.empty:
         return None
     return float((valid[hours_col] <= valid[allowed_col]).mean())
+
+
+if __name__ == "__main__":
+    sample = pd.DataFrame({
+        "hours_to_close": [2.0, 4.0, 6.0, 10.0, None],
+        "allowed_hours": [5.0, 5.0, 5.0, 8.0, 5.0],
+        "status": ["CLOSED", "CLOSED", "CLOSED", "CLOSED", "OPEN"],
+    })
+    print({
+        "volume": volume(sample),
+        "open_backlog": open_backlog(sample),
+        "median_hours": median_time_to_close_hours(sample),
+        "p90_hours": p90_time_to_close_hours(sample),
+        "sla_share": share_closed_within_sla(sample),
+    })
